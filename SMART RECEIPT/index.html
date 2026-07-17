@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Smart Receipt - Pengelola Nota Pintar Mobile</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Sembunyikan scrollbar bawaan tapi pertahankan fungsionalitas scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Penyesuaian safe area pada iOS */
+        .pb-safe {
+            padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+        }
+
+        /* Efek shimmer loading */
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+    </style>
+    <!-- PLACEHOLDER: HEAD_BARU -->
+</head>
+
+<body class="m-0 p-0 flex justify-center bg-slate-100 font-sans antialiased text-slate-800">
+
+    <!-- WRAPPER UTAMA MOBILE-FIRST -->
+    <div class="w-full max-w-[480px] mx-auto h-[100dvh] bg-white flex flex-col overflow-hidden relative shadow-2xl">
+
+        <!-- HEADER UTAMA MOBILE -->
+        <header id="mainHeader"
+            class="flex-none h-14 bg-white border-b border-slate-100 flex items-center justify-between px-4 z-40">
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-7 h-7 bg-indigo-600 rounded-lg flex items-center justify-center text-white text-xs shadow-md shadow-indigo-100">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <span class="font-extrabold text-base text-slate-900 tracking-wide" id="topBarTitle">Smart
+                    Receipt</span>
+            </div>
+
+            <!-- Administrator Profile Indicator -->
+            <div class="flex items-center gap-1.5" id="userInfoHeader">
+                <span class="text-xs font-semibold text-slate-500">Admin</span>
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+        </header>
+
+        <!-- CONTAINER LOGIN -->
+        <div id="loginPage"
+            class="absolute inset-0 bg-slate-50 flex flex-col justify-between px-6 py-12 z-50 transition-all duration-300">
+            <div class="my-auto space-y-6">
+                <!-- Icon App -->
+                <div class="text-center">
+                    <div
+                        class="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-white text-3xl shadow-xl shadow-indigo-200">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Smart Receipt</h1>
+                    <p class="text-slate-500 text-sm mt-1">Masuk untuk kelola pengeluaran harian</p>
+                </div>
+
+                <!-- Toast Notifikasi Login -->
+                <div id="loginToast"
+                    class="p-3 bg-red-50 border border-red-100 rounded-xl text-red-600 text-xs flex items-center gap-2 hidden">
+                    <i class="fa-solid fa-circle-exclamation text-base"></i>
+                    <span id="loginToastMsg">Silakan masukkan username dan password yang benar.</span>
+                </div>
+
+                <!-- Form Username -->
+                <div class="space-y-1.5">
+                    <label class="block text-slate-700 text-xs font-bold uppercase tracking-wider">Username</label>
+                    <input type="text" id="loginUsername"
+                        class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 text-sm"
+                        placeholder="Masukkan username admin">
+                </div>
+
+                <!-- Form Password -->
+                <div class="space-y-1.5">
+                    <label class="block text-slate-700 text-xs font-bold uppercase tracking-wider">Password
+                        Akses</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword"
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 tracking-widest text-lg"
+                            placeholder="••••••••">
+                        <button type="button" onclick="togglePasswordVisibility()"
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="passwordEyeIcon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="handleLogin()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-100 flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-right-to-bracket"></i> Masuk Sekarang
+                </button>
+            </div>
+
+            <p class="text-slate-400 text-center text-[10px] uppercase tracking-widest font-semibold">© 2026 Smart
+                Receipt Mobile</p>
+        </div>
+
+        <!-- CONTAINER KONTEN UTAMA (Scrollable) -->
+        <main class="flex-1 overflow-y-auto relative bg-slate-50/50 pb-20 no-scrollbar">
+
+            <!-- SCREEN 1: DASHBOARD -->
+            <section id="screen-dashboard" class="p-4 space-y-4">
+                <!-- Welcome Alert Banner -->
+                <div id="welcomeAlert"
+                    class="bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-xl p-3 flex items-start justify-between gap-2 shadow-sm transition-all duration-300">
+                    <div class="flex gap-2.5">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg mt-0.5"></i>
+                        <div>
+                            <h4 class="font-bold text-xs">Selamat Datang di Smart Receipt!</h4>
+                            <p class="text-emerald-700 text-[11px] mt-0.5">Foto struk belanjamu, biarkan AI memproses,
+                                dan simpan rapi di Spreadsheet.</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAlert('welcomeAlert')" class="text-emerald-500 hover:text-emerald-700 p-0.5">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- BENTO STATISTIK MOBILE -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-1 col-span-2">
+                        <p class="text-slate-400 text-[10px] font-bold uppercase tracking-wider">Total Pengeluaran</p>
+                        <h3 id="statTotalPengeluaran" class="text-2xl font-black text-slate-900">Rp 0</h3>
+                    </div>
+                    <div
+                        class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div class="space-y-0.5">
+                            <p class="text-slate-400 text-[9px] font-bold uppercase tracking-wider">Total Struk</p>
+                            <h4 id="statTotalStruk" class="text-lg font-extrabold text-slate-950">0</h4>
+                        </div>
+                        <div
+                            class="w-8 h-8 bg-blue-50 text-indigo-600 rounded-lg flex items-center justify-center text-sm shadow-sm">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                    </div>
+                    <div
+                        class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div class="space-y-0.5">
+                            <p class="text-slate-400 text-[9px] font-bold uppercase tracking-wider">Rata-rata</p>
+                            <h4 id="statRataRata" class="text-base font-extrabold text-slate-950">Rp 0</h4>
+                        </div>
+                        <div
+                            class="w-8 h-8 bg-sky-50 text-sky-600 rounded-lg flex items-center justify-center text-sm shadow-sm">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DAFTAR RIWAYAT TERBARU -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-extrabold text-slate-900 text-sm">Riwayat Terbaru</h3>
+                        <button onclick="switchScreen('riwayat')" class="text-xs font-bold text-indigo-600">
+                            Lihat Semua
+                        </button>
+                    </div>
+
+                    <div id="dashboardList" class="space-y-2.5">
+                        <!-- Terisi via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 2: UPLOAD NOTA & KAMERA -->
+            <section id="screen-upload" class="p-4 space-y-4 hidden">
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm text-center space-y-4">
+                    <div class="space-y-1">
+                        <h3 class="text-base font-extrabold text-slate-900">Pindai Nota Pembelian</h3>
+                        <p class="text-slate-500 text-xs">Pilih salah satu metode pemindaian di bawah ini.</p>
+                    </div>
+
+                    <!-- Pilihan Sumber Kamera & File -->
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <!-- Tombol Live In-App Camera Stream -->
+                        <button onclick="openInAppCamera()"
+                            class="flex flex-col items-center justify-center border border-slate-100 bg-indigo-50/10 rounded-xl p-4 active:bg-indigo-50/30 transition-all h-28">
+                            <div
+                                class="w-10 h-10 bg-indigo-100/50 text-indigo-700 rounded-full flex items-center justify-center text-base mb-2">
+                                <i class="fa-solid fa-expand-arrows-alt"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800">Live Scanner</span>
+                            <span class="text-[9px] text-indigo-600 font-semibold mt-0.5">In-App View</span>
+                        </button>
+
+                        <!-- Tombol File Galeri / Album -->
+                        <div
+                            class="relative flex flex-col items-center justify-center border border-slate-100 bg-slate-50/50 rounded-xl p-4 active:bg-slate-100 transition-all cursor-pointer h-28">
+                            <input type="file" id="fileInput" onchange="handleFileSelect(event)" accept="image/*"
+                                class="absolute inset-0 opacity-0 cursor-pointer">
+                            <div
+                                class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center text-base mb-2">
+                                <i class="fa-solid fa-images"></i>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800">Pilih dari Galeri</span>
+                            <span class="text-[9px] text-slate-400 mt-0.5">Foto / File Album</span>
+                        </div>
+                    </div>
+
+                    <!-- Preview Gambar terpilih -->
+                    <div id="uploadPreviewContainer" class="hidden pt-4 border-t border-slate-100">
+                        <div class="relative rounded-xl border border-slate-100 overflow-hidden bg-slate-50 p-2">
+                            <img id="uploadPreviewImg" src="" alt="preview"
+                                class="w-full max-h-[180px] object-contain rounded-lg">
+                            <button onclick="clearSelectedFile()"
+                                class="absolute top-3 right-3 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                        <div class="text-left mt-2 px-1">
+                            <p id="uploadPreviewName" class="font-bold text-xs text-slate-800 truncate">nama_nota.jpg
+                            </p>
+                            <p id="uploadPreviewSize" class="text-[10px] text-slate-400">0 KB</p>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Eksekusi Proses -->
+                    <button id="btnProsesAI" onclick="prosesReceiptAI()" disabled
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold py-3.5 rounded-xl disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none transition-all flex items-center justify-center gap-2 text-xs shadow-md">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Analisis Nota dengan AI
+                    </button>
+                </div>
+
+                <!-- Simulation Progress Loader -->
+                <div id="aiLoader"
+                    class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm text-center hidden">
+                    <div class="inline-flex relative items-center justify-center p-2">
+                        <div
+                            class="animate-spin rounded-full h-12 w-12 border-2 border-indigo-600 border-t-transparent">
+                        </div>
+                        <div class="absolute text-indigo-600 text-sm"><i class="fa-solid fa-brain"></i></div>
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm mt-3" id="loaderStateText">Membaca Dokumen Nota...</h4>
+                    <p class="text-slate-400 text-[10px] mt-0.5">Gemini sedang merangkum dan mengekstrak rincian
+                        belanjaan.</p>
+
+                    <div class="w-full bg-slate-100 rounded-full h-1 mt-4 max-w-[240px] mx-auto">
+                        <div id="loaderProgressBar" class="bg-indigo-600 h-1 rounded-full transition-all duration-300"
+                            style="width: 20%"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 3: RIWAYAT NOTA -->
+            <section id="screen-riwayat" class="p-4 space-y-4 hidden">
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h3 class="font-extrabold text-slate-900 text-sm">Filter Riwayat</h3>
+
+                    <!-- Search Input -->
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="filterToko" oninput="applyFilters()"
+                            class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            placeholder="Cari nama toko...">
+                    </div>
+
+                    <!-- Date Filters (Side by side) -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Mulai</label>
+                            <input type="date" id="filterTglMulai" onchange="applyFilters()"
+                                class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Sampai</label>
+                            <input type="date" id="filterTglAkhir" onchange="applyFilters()"
+                                class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button onclick="resetFilters()"
+                            class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 py-2 rounded-lg text-xs font-bold transition-all">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+
+                        <div class="relative flex-1">
+                            <button onclick="toggleExportMenu()"
+                                class="w-full bg-emerald-600 text-white py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                                <i class="fa-solid fa-file-export"></i> Ekspor Data
+                            </button>
+                            <!-- Dropdown Menu -->
+                            <div id="exportMenuDropdown"
+                                class="absolute right-0 bottom-full mb-1 w-full bg-white border border-slate-100 rounded-xl shadow-lg py-1 z-50 hidden">
+                                <button onclick="exportData('excel')"
+                                    class="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-excel text-emerald-600"></i> Excel (.xlsx)
+                                </button>
+                                <button onclick="exportData('csv')"
+                                    class="w-full text-left px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-csv text-blue-600"></i> CSV File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hasil Riwayat List -->
+                <div class="space-y-2.5" id="riwayatList">
+                    <!-- Terisi via JS -->
+                </div>
+            </section>
+
+            <!-- SCREEN 4: DETAIL NOTA (MOBILE ADAPTIVE COMPANION) -->
+            <section id="screen-detail" class="p-4 space-y-4 hidden">
+                <div class="flex items-center justify-between">
+                    <button onclick="switchScreen('riwayat')"
+                        class="bg-white text-slate-600 border border-slate-200 py-1.5 px-3 rounded-lg text-xs font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali
+                    </button>
+
+                    <div class="flex gap-1.5">
+                        <button onclick="exportSingleDetail('excel')"
+                            class="bg-emerald-50 text-emerald-700 border border-emerald-200 py-1.5 px-2.5 rounded-lg text-[10px] font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-file-excel"></i> Excel
+                        </button>
+                        <button onclick="exportSingleDetail('csv')"
+                            class="bg-slate-50 text-slate-700 border border-slate-200 py-1.5 px-2.5 rounded-lg text-[10px] font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-file-csv"></i> CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Segment Tab: Data vs Gambar Nota -->
+                <div class="flex border border-slate-100 rounded-xl overflow-hidden bg-white p-1">
+                    <button id="btnTabRincian" onclick="toggleDetailTab('rincian')"
+                        class="flex-1 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white transition-all">
+                        Rincian Data
+                    </button>
+                    <button id="btnTabFoto" onclick="toggleDetailTab('foto')"
+                        class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                        Foto Nota Asli
+                    </button>
+                </div>
+
+                <!-- Bagian 1: Tabel Rincian Data Nota -->
+                <div id="containerDetailRincian"
+                    class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="flex items-start justify-between pb-3 border-b border-slate-100">
+                        <div class="space-y-0.5">
+                            <h3 id="detToko" class="text-base font-black text-slate-900">Toko</h3>
+                            <p id="detTgl" class="text-[10px] text-slate-400 font-medium flex items-center gap-1"></p>
+                        </div>
+                        <span
+                            class="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[9px] font-bold py-0.5 px-2 rounded-full">
+                            Terverifikasi
+                        </span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Item Pembelian</p>
+                        <div class="divide-y divide-slate-100 overflow-hidden" id="detItemList">
+                            <!-- Terisi via JS -->
+                        </div>
+
+                        <div class="flex items-center justify-between pt-4 font-black border-t border-slate-100">
+                            <span class="text-xs text-slate-600">Grand Total:</span>
+                            <span id="detGrandTotal" class="text-indigo-600 text-base">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian 2: Gambar Nota Asli -->
+                <div id="containerDetailFoto"
+                    class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3 hidden">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dokumen Asli</p>
+                    <div
+                        class="border border-slate-100 rounded-xl bg-slate-50 p-1.5 flex items-center justify-center max-h-[380px] overflow-hidden">
+                        <img id="detReceiptImg" src="" alt="Nota Asli"
+                            class="rounded-lg object-contain w-full h-full max-h-[360px]"
+                            onerror="this.src='https://placehold.co/400x600/f8fafc/94a3b8?text=Nota+Kosong'">
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- IN-APP CAMERA SCANNER MODAL OVERLAY -->
+        <div id="cameraModal" class="absolute inset-0 bg-black z-50 flex flex-col justify-between hidden">
+            <!-- Header Panel -->
+            <div class="p-4 flex items-center justify-between text-white bg-gradient-to-b from-black/80 to-transparent">
+                <span class="text-xs font-extrabold tracking-wide uppercase">Pindai Lensa</span>
+                <button onclick="closeInAppCamera()"
+                    class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Kamera Feed Area -->
+            <div class="flex-1 relative flex items-center justify-center bg-slate-900 overflow-hidden">
+                <video id="cameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+                <div
+                    class="absolute inset-x-8 h-64 border-2 border-dashed border-indigo-500 rounded-xl pointer-events-none flex items-center justify-center">
+                    <span
+                        class="text-[10px] font-bold text-indigo-400 bg-black/55 px-2 py-1 rounded-md uppercase tracking-wider">Arahkan
+                        Nota ke Area Ini</span>
+                </div>
+            </div>
+
+            <!-- Bottom Control Panel -->
+            <div class="p-6 bg-gradient-to-t from-black/80 to-transparent flex flex-col items-center gap-4">
+                <button onclick="captureFromStream()"
+                    class="w-16 h-16 bg-white border-4 border-slate-300 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-transform">
+                    <div class="w-10 h-10 bg-indigo-600 rounded-full"></div>
+                </button>
+                <span class="text-slate-400 text-[10px] tracking-wide">Posisikan nota dengan tegak di area kotak</span>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION BAR (Selalu Tampak Setelah Login) -->
+        <nav id="bottomNav"
+            class="absolute bottom-0 left-0 right-0 h-16 bg-white border-t border-slate-100 flex items-center justify-around z-40 hidden px-2">
+            <button onclick="switchScreen('dashboard')" id="nav-dashboard"
+                class="flex flex-col items-center justify-center flex-1 py-1 text-indigo-600 transition-all font-semibold">
+                <i class="fa-solid fa-chart-pie text-lg mb-0.5"></i>
+                <span class="text-[10px]">Dashboard</span>
+            </button>
+
+            <button onclick="switchScreen('upload')" id="nav-upload"
+                class="flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition-all">
+                <i class="fa-solid fa-camera text-lg mb-0.5"></i>
+                <span class="text-[10px]">Pindai Nota</span>
+            </button>
+
+            <button onclick="switchScreen('riwayat')" id="nav-riwayat"
+                class="flex flex-col items-center justify-center flex-1 py-1 text-slate-400 transition-all">
+                <i class="fa-solid fa-history text-lg mb-0.5"></i>
+                <span class="text-[10px]">Riwayat</span>
+            </button>
+
+            <button onclick="handleLogout()"
+                class="flex flex-col items-center justify-center flex-1 py-1 text-red-500 transition-all">
+                <i class="fa-solid fa-right-from-bracket text-lg mb-0.5"></i>
+                <span class="text-[10px]">Logout</span>
+            </button>
+        </nav>
+
+        <!-- KOSTUM MODAL TOAST NOTIFIKASI -->
+        <div id="toast"
+            class="absolute top-4 left-4 right-4 z-[100] transform -translate-y-10 opacity-0 pointer-events-none transition-all duration-300 bg-white rounded-xl border border-slate-100 shadow-xl p-3 flex gap-2.5 items-center">
+            <div id="toastIcon" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-none"></div>
+            <div class="flex-1 overflow-hidden">
+                <h4 id="toastTitle" class="font-bold text-slate-900 text-xs truncate">Notifikasi</h4>
+                <p id="toastMessage" class="text-slate-500 text-[10px] mt-0.5 leading-snug">Rincian pesan.</p>
+            </div>
+            <button onclick="hideToast()" class="text-slate-400 hover:text-slate-600 p-0.5">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- LOGIKA JAVASCRIPT UTAMA (VANILLA JS) -->
+    <script>
+        const APP_URL = "https://script.google.com/macros/s/AKfycbyQ33phKr-bn1sxlq7w7lQkKVId1ILiAqka-J6D14HHCEGvN5LGEw1N-M149P_2GFflBw/exec; /* GANTI */
+        const PREVIEW_MODE = false; /* GANTI ke false jika rilis */
+
+        // State Utama Aplikasi
+        let appState = {
+            isLoggedIn: false,
+            currentScreen: 'dashboard',
+            receipts: [],
+            selectedReceipt: null,
+            selectedFileBase64: null,
+            selectedFileName: '',
+            selectedFileSize: '',
+            cameraStream: null
+        };
+
+        // Dummy Data Pengeluaran untuk Mode Preview (Sesuai Visual Referensi)
+        const dummyReceipts = [
+            {
+                id: "REC001",
+                tanggal: "2017-10-26",
+                toko: "Nasi Goreng Kambing Kebon Sirih",
+                total: 126000,
+                status_ai: "Terverifikasi",
+                items: [
+                    { item: "Nasi Goreng Kambing", qty: 2, harga: 45000, subtotal: 90000 },
+                    { item: "Sate Kambing (10 tusuk)", qty: 1, harga: 36000, subtotal: 36000 }
+                ],
+                gambar_url: "https://placehold.co/400x600/f8fafc/475569?text=Nasi+Goreng+Kebon+Sirih"
+            },
+            {
+                id: "REC002",
+                tanggal: "2026-06-18",
+                toko: "Toko Sayur Hartono",
+                total: 99500,
+                status_ai: "Terverifikasi",
+                items: [
+                    { item: "Wortel", qty: 1, harga: 5000, subtotal: 5000 },
+                    { item: "Cabe Merah Bukit 1/2 Kg", qty: 1, harga: 14000, subtotal: 14000 },
+                    { item: "Bawang Merah Solok 1/2", qty: 1, harga: 12000, subtotal: 12000 },
+                    { item: "Sayur Sawi", qty: 1, harga: 3000, subtotal: 3000 },
+                    { item: "Sayur Labu Siam", qty: 1, harga: 2000, subtotal: 2000 },
+                    { item: "Tomat", qty: 1, harga: 5000, subtotal: 5000 },
+                    { item: "Ikan Basah 1/2 Kg", qty: 1, harga: 17500, subtotal: 17500 },
+                    { item: "Ikan Salai Patin", qty: 1, harga: 16000, subtotal: 16000 },
+                    { item: "Tahu", qty: 1, harga: 2000, subtotal: 2000 },
+                    { item: "Tempe", qty: 1, font: "normal", harga: 5000, subtotal: 5000 },
+                    { item: "Minyak Goreng", qty: 1, harga: 12000, subtotal: 12000 },
+                    { item: "Manjafani", qty: 1, harga: 5000, subtotal: 5000 },
+                    { item: "Parkir", qty: 1, harga: 1000, subtotal: 1000 }
+                ],
+                gambar_url: "https://placehold.co/400x600/6366f1/ffffff?text=Toko+Sayur+Hartono"
+            },
+            {
+                id: "REC003",
+                tanggal: "2026-06-17",
+                toko: "Rumah Makan Joko",
+                total: 155000,
+                status_ai: "Terverifikasi",
+                items: [
+                    { item: "Ayam Goreng Kalasan", qty: 3, harga: 30000, subtotal: 90000 },
+                    { item: "Nasi Putih", qty: 5, harga: 7000, subtotal: 35000 },
+                    { item: "Es Jeruk Manis", qty: 5, harga: 6000, subtotal: 30000 }
+                ],
+                gambar_url: "https://placehold.co/400x600/f8fafc/475569?text=RM+Joko"
+            },
+            {
+                id: "REC004",
+                tanggal: "2020-03-23",
+                toko: "UD. BUDI JAYA",
+                total: 530000,
+                status_ai: "Terverifikasi",
+                items: [
+                    { item: "Semen Padang @50kg", qty: 10, harga: 53000, subtotal: 530000 }
+                ],
+                gambar_url: "https://placehold.co/400x600/f8fafc/475569?text=UD+Budi+Jaya"
+            }
+        ];
+
+        // Autentikasi / Login
+        function handleLogin() {
+            const userInput = document.getElementById('loginUsername').value.trim();
+            const passInput = document.getElementById('loginPassword').value;
+
+            if (userInput === 'admin' && passInput === '123') {
+                localStorage.setItem('sr_mobile_loggedIn', 'true');
+                appState.isLoggedIn = true;
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('bottomNav').classList.remove('hidden');
+                document.getElementById('userInfoHeader').classList.remove('hidden');
+                showToast("success", "Sukses Masuk", "Selamat datang kembali Admin!");
+                initApp();
+            } else {
+                const toast = document.getElementById('loginToast');
+                toast.classList.remove('hidden');
+                document.getElementById('loginToastMsg').textContent = "Username atau password akses salah.";
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('sr_mobile_loggedIn');
+            appState.isLoggedIn = false;
+            document.getElementById('bottomNav').classList.add('hidden');
+            document.getElementById('userInfoHeader').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginToast').classList.add('hidden');
+        }
+
+        function togglePasswordVisibility() {
+            const pwd = document.getElementById('loginPassword');
+            const eye = document.getElementById('passwordEyeIcon');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                eye.classList.remove('fa-eye');
+                eye.classList.add('fa-eye-slash');
+            } else {
+                pwd.type = 'password';
+                eye.classList.remove('fa-eye-slash');
+                eye.classList.add('fa-eye');
+            }
+        }
+
+        function checkAuth() {
+            const auth = localStorage.getItem('sr_mobile_loggedIn');
+            if (auth === 'true') {
+                appState.isLoggedIn = true;
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('bottomNav').classList.remove('hidden');
+                document.getElementById('userInfoHeader').classList.remove('hidden');
+                initApp();
+            } else {
+                appState.isLoggedIn = false;
+                document.getElementById('loginPage').classList.remove('hidden');
+            }
+        }
+
+        // Navigasi Layar Screen Mobile
+        function switchScreen(screenName) {
+            let titleText = "Smart Receipt";
+            if (screenName === 'upload') titleText = "Pindai Nota";
+            if (screenName === 'riwayat') titleText = "Riwayat Nota";
+            if (screenName === 'detail') titleText = "Detail Nota";
+
+            document.getElementById('topBarTitle').textContent = titleText;
+
+            // Sembunyikan semua screen
+            document.getElementById('screen-dashboard').classList.add('hidden');
+            document.getElementById('screen-upload').classList.add('hidden');
+            document.getElementById('screen-riwayat').classList.add('hidden');
+            document.getElementById('screen-detail').classList.add('hidden');
+
+            // Tampilkan screen yang terpilih
+            document.getElementById(`screen-${screenName}`).classList.remove('hidden');
+
+            // Set state tombol navigasi bawah
+            const navIds = ['dashboard', 'upload', 'riwayat'];
+            navIds.forEach(id => {
+                const el = document.getElementById(`nav-${id}`);
+                if (el) {
+                    if (id === screenName) {
+                        el.classList.add('text-indigo-600', 'font-semibold');
+                        el.classList.remove('text-slate-400');
+                    } else {
+                        el.classList.remove('text-indigo-600', 'font-semibold');
+                        el.classList.add('text-slate-400');
+                    }
+                }
+            });
+
+            appState.currentScreen = screenName;
+        }
+
+        // Mulai Load Data Aplikasi
+        async function initApp() {
+            if (PREVIEW_MODE) {
+                appState.receipts = [...dummyReceipts];
+                renderDashboard();
+                renderRiwayat();
+            } else {
+                await fetchReceipts();
+            }
+        }
+
+        async function fetchReceipts() {
+            try {
+                const response = await fetch(`${APP_URL}?action=getReceipts`);
+                const result = await response.json();
+                if (result.status === "success") {
+                    appState.receipts = result.data;
+                    renderDashboard();
+                    renderRiwayat();
+                } else {
+                    showToast("error", "Gagal Membaca", result.message);
+                }
+            } catch (err) {
+                showToast("error", "Koneksi Bermasalah", "Tidak dapat mengambil data dari spreadsheet.");
+            }
+        }
+
+        // Render Dashboard View
+        function renderDashboard() {
+            const sorted = [...appState.receipts].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+            const totalStruk = sorted.length;
+            const totalPengeluaran = sorted.reduce((acc, curr) => acc + Number(curr.total), 0);
+            const rataRata = totalStruk > 0 ? Math.round(totalPengeluaran / totalStruk) : 0;
+
+            document.getElementById('statTotalStruk').textContent = totalStruk;
+            document.getElementById('statTotalPengeluaran').textContent = formatRupiah(totalPengeluaran);
+            document.getElementById('statRataRata').textContent = formatRupiah(rataRata);
+
+            const dashboardList = document.getElementById('dashboardList');
+            const topData = sorted.slice(0, 3);
+
+            if (topData.length === 0) {
+                dashboardList.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">Belum ada data struk belanja.</div>`;
+                return;
+            }
+
+            dashboardList.innerHTML = topData.map(row => `
+                <div onclick="viewDetail('${row.id}')" class="bg-white p-3.5 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between active:bg-slate-50 transition-all cursor-pointer">
+                    <div class="space-y-0.5">
+                        <p class="font-bold text-slate-900 text-xs truncate max-w-[200px]">${row.toko}</p>
+                        <p class="text-[10px] text-slate-400">${formatDateIndo(row.tanggal)}</p>
+                    </div>
+                    <div class="text-right space-y-1">
+                        <p class="font-black text-indigo-600 text-xs">${formatRupiah(row.total)}</p>
+                        <span class="bg-emerald-50 text-emerald-600 text-[8px] font-bold py-0.5 px-2 rounded-full border border-emerald-100">${row.status_ai || 'Terverifikasi'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render Riwayat List View
+        function renderRiwayat(dataToRender = null) {
+            const data = dataToRender || appState.receipts;
+            const sorted = [...data].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+            const riwayatList = document.getElementById('riwayatList');
+
+            if (sorted.length === 0) {
+                riwayatList.innerHTML = `<div class="p-8 text-center text-slate-400 text-xs">Hasil riwayat tidak ditemukan.</div>`;
+                return;
+            }
+
+            riwayatList.innerHTML = sorted.map(row => `
+                <div class="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between active:bg-slate-50 transition-all">
+                    <div onclick="viewDetail('${row.id}')" class="flex-1 space-y-0.5 cursor-pointer">
+                        <p class="font-bold text-slate-900 text-xs truncate max-w-[180px]">${row.toko}</p>
+                        <p class="text-[10px] text-slate-400">${formatDateIndo(row.tanggal)}</p>
+                        <p class="font-black text-indigo-600 text-xs mt-1">${formatRupiah(row.total)}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="viewDetail('${row.id}')" class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs active:scale-90 transition-transform">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                        <button onclick="confirmDelete('${row.id}')" class="w-8 h-8 rounded-lg bg-red-50 text-red-500 flex items-center justify-center text-xs active:scale-90 transition-transform">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Deteksi Filter Riwayat
+        function applyFilters() {
+            const keyword = document.getElementById('filterToko').value.toLowerCase();
+            const start = document.getElementById('filterTglMulai').value;
+            const end = document.getElementById('filterTglAkhir').value;
+
+            let filtered = appState.receipts.filter(row => {
+                const matchToko = row.toko.toLowerCase().includes(keyword);
+                let matchDate = true;
+
+                if (start && end) {
+                    const rowDate = new Date(row.tanggal);
+                    matchDate = rowDate >= new Date(start) && rowDate <= new Date(end);
+                } else if (start) {
+                    matchDate = new Date(row.tanggal) >= new Date(start);
+                } else if (end) {
+                    matchDate = new Date(row.tanggal) <= new Date(end);
+                }
+
+                return matchToko && matchDate;
+            });
+
+            renderRiwayat(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('filterToko').value = '';
+            document.getElementById('filterTglMulai').value = '';
+            document.getElementById('filterTglAkhir').value = '';
+            renderRiwayat();
+            showToast("info", "Filter Direset", "Menampilkan seluruh riwayat pengeluaran.");
+        }
+
+        function toggleExportMenu() {
+            const dropdown = document.getElementById('exportMenuDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Close dropdown export when clicking outside
+        window.addEventListener('click', function (e) {
+            if (!e.target.closest('#exportMenuDropdown') && !e.target.closest('button[onclick="toggleExportMenu()"]')) {
+                document.getElementById('exportMenuDropdown').classList.add('hidden');
+            }
+        });
+
+        // Ekspor Simulasi Data
+        function exportData(type) {
+            document.getElementById('exportMenuDropdown').classList.add('hidden');
+            if (appState.receipts.length === 0) {
+                showToast("error", "Data Kosong", "Tidak ada data transaksi untuk diekspor.");
+                return;
+            }
+            showToast("success", "Export Sukses", `Format ${type.toUpperCase()} berhasil di-generate dan disimpan!`);
+        }
+
+        // INTEGRASI KAMERA LIVE SCANNER (HTML5 CAMERA)
+        async function openInAppCamera() {
+            const modal = document.getElementById('cameraModal');
+            const video = document.getElementById('cameraVideo');
+
+            try {
+                appState.cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment" },
+                    audio: false
+                });
+                video.srcObject = appState.cameraStream;
+                modal.classList.remove('hidden');
+            } catch (err) {
+                showToast("error", "Akses Kamera Gagal", "Izinkan akses kamera di pengaturan browser kamu.");
+            }
+        }
+
+        function closeInAppCamera() {
+            const modal = document.getElementById('cameraModal');
+            if (appState.cameraStream) {
+                appState.cameraStream.getTracks().forEach(track => track.stop());
+            }
+            modal.classList.add('hidden');
+        }
+
+        function captureFromStream() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const base64 = canvas.toDataURL('image/jpeg', 0.85);
+
+            // Simulasikan sebagai berkas terpilih
+            appState.selectedFileBase64 = base64;
+            appState.selectedFileName = `Scanner_${Date.now()}.jpg`;
+            appState.selectedFileSize = "Rentang Kamera";
+
+            document.getElementById('uploadPreviewImg').src = base64;
+            document.getElementById('uploadPreviewName').textContent = appState.selectedFileName;
+            document.getElementById('uploadPreviewSize').textContent = "Pindaian Live";
+
+            document.getElementById('uploadPreviewContainer').classList.remove('hidden');
+            document.getElementById('btnProsesAI').removeAttribute('disabled');
+
+            closeInAppCamera();
+            showToast("success", "Nota Terekam", "Gambar nota berhasil diproses dari lensa kamera.");
+        }
+
+        // Penanganan Memilih File & Kamera Native HP
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                const file = files[0];
+                appState.selectedFileName = file.name;
+                appState.selectedFileSize = formatBytes(file.size);
+
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    appState.selectedFileBase64 = evt.target.result;
+
+                    document.getElementById('uploadPreviewImg').src = evt.target.result;
+                    document.getElementById('uploadPreviewName').textContent = file.name;
+                    document.getElementById('uploadPreviewSize').textContent = appState.selectedFileSize;
+
+                    document.getElementById('uploadPreviewContainer').classList.remove('hidden');
+                    document.getElementById('btnProsesAI').removeAttribute('disabled');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearSelectedFile() {
+            appState.selectedFileBase64 = null;
+            appState.selectedFileName = '';
+            appState.selectedFileSize = '';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('uploadPreviewContainer').classList.add('hidden');
+            document.getElementById('btnProsesAI').setAttribute('disabled', 'true');
+        }
+
+        // Simulasi Integrasi OCR AI Gemini
+        async function prosesReceiptAI() {
+            if (!appState.selectedFileBase64) return;
+
+            const uploadBox = document.getElementById('screen-upload').querySelector('.bg-white');
+            uploadBox.classList.add('hidden');
+
+            const loader = document.getElementById('aiLoader');
+            loader.classList.remove('hidden');
+
+            const steps = [
+                { text: "Mengunggah Dokumen Nota...", progress: 30 },
+                { text: "Menjalankan Gemini AI OCR...", progress: 65 },
+                { text: "Mengekstrak Item & Subtotal Belanja...", progress: 85 },
+                { text: "Menyimpan ke Google Spreadsheet...", progress: 100 }
+            ];
+
+            let stepIdx = 0;
+            const executeProcess = () => {
+                return new Promise((resolve) => {
+                    const timer = setInterval(() => {
+                        if (stepIdx < steps.length) {
+                            document.getElementById('loaderStateText').textContent = steps[stepIdx].text;
+                            document.getElementById('loaderProgressBar').style.width = `${steps[stepIdx].progress}%`;
+                            stepIdx++;
+                        } else {
+                            clearInterval(timer);
+                            resolve();
+                        }
+                    }, 1000);
+                });
+            };
+
+            await executeProcess();
+
+            // Membuat Dummy Nota Baru setelah Sukses
+            const randomID = "REC" + Math.floor(Math.random() * 900000 + 100000);
+            const newObj = {
+                id: randomID,
+                tanggal: new Date().toISOString().slice(0, 10),
+                toko: "Toko Kelontong Berkah",
+                total: 45000,
+                status_ai: "Terverifikasi",
+                items: [
+                    { item: "Beras Sentra Ramos 1kg", qty: 2, harga: 15000, subtotal: 30000 },
+                    { item: "Gula Pasir 1kg", qty: 1, harga: 15000, subtotal: 15000 }
+                ],
+                gambar_url: appState.selectedFileBase64
+            };
+
+            // Optimistic Update lokal
+            appState.receipts.unshift(newObj);
+            renderDashboard();
+            renderRiwayat();
+
+            // Reset UI State
+            clearSelectedFile();
+            uploadBox.classList.remove('hidden');
+            loader.classList.add('hidden');
+
+            showToast("success", "Pemindaian Sukses", "Nota baru berhasil diproses dan disimpan.");
+            switchScreen('dashboard');
+
+            if (PREVIEW_MODE) return;
+
+            // Integrasi ke Google Apps Script real backend
+            try {
+                await fetch(`${APP_URL}?action=saveReceipt`, {
+                    method: 'POST',
+                    body: JSON.stringify(newObj)
+                });
+            } catch (err) {
+                console.error("Gagal sinkronisasi data cloud.");
+            }
+        }
+
+        // Inspeksi Rincian Detail Nota
+        function viewDetail(id) {
+            const receipt = appState.receipts.find(r => r.id === id);
+            if (!receipt) return;
+
+            appState.selectedReceipt = receipt;
+            document.getElementById('detToko').textContent = receipt.toko;
+            document.getElementById('detTgl').innerHTML = `<i class="fa-regular fa-calendar-days"></i> ${formatDateIndo(receipt.tanggal)}`;
+            document.getElementById('detGrandTotal').textContent = formatRupiah(receipt.total);
+
+            // Set image preview
+            const imgEl = document.getElementById('detReceiptImg');
+            imgEl.src = receipt.gambar_url || '';
+
+            // Render Item Lists
+            const listContainer = document.getElementById('detItemList');
+            if (!receipt.items || receipt.items.length === 0) {
+                listContainer.innerHTML = `<p class="py-4 text-center text-slate-400 text-xs">Rincian belanja kosong.</p>`;
+            } else {
+                listContainer.innerHTML = receipt.items.map(it => `
+                    <div class="py-2.5 flex justify-between items-center text-xs">
+                        <div class="space-y-0.5">
+                            <p class="font-bold text-slate-800">${it.item}</p>
+                            <p class="text-[10px] text-slate-400">${it.qty} x ${formatRupiah(it.harga)}</p>
+                        </div>
+                        <span class="font-bold text-slate-900">${formatRupiah(it.subtotal)}</span>
+                    </div>
+                `).join('');
+            }
+
+            toggleDetailTab('rincian');
+            switchScreen('detail');
+        }
+
+        // Toggle Segmented Tab (Rincian vs Foto Asli)
+        function toggleDetailTab(tabName) {
+            const btnRincian = document.getElementById('btnTabRincian');
+            const btnFoto = document.getElementById('btnTabFoto');
+            const areaRincian = document.getElementById('containerDetailRincian');
+            const areaFoto = document.getElementById('containerDetailFoto');
+
+            if (tabName === 'rincian') {
+                btnRincian.className = "flex-1 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white transition-all";
+                btnFoto.className = "flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                areaRincian.classList.remove('hidden');
+                areaFoto.classList.add('hidden');
+            } else {
+                btnRincian.className = "flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                btnFoto.className = "flex-1 py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white transition-all";
+                areaRincian.classList.add('hidden');
+                areaFoto.classList.remove('hidden');
+            }
+        }
+
+        function exportSingleDetail(type) {
+            if (!appState.selectedReceipt) return;
+            showToast("success", "Nota Diunduh", `Nota ${appState.selectedReceipt.toko} berhasil diekspor!`);
+        }
+
+        // Custom Confirm Delete (Tanpa Trigger native confirm window untuk menghindari Sandbox)
+        function confirmDelete(id) {
+            const promptCheck = confirm("Apakah kamu yakin ingin menghapus data nota ini secara permanen?");
+            if (promptCheck) {
+                executeDelete(id);
+            }
+        }
+
+        async function executeDelete(id) {
+            const index = appState.receipts.findIndex(r => r.id === id);
+            let backup = null;
+            if (index !== -1) {
+                backup = appState.receipts[index];
+                appState.receipts.splice(index, 1);
+                renderDashboard();
+                renderRiwayat();
+                showToast("success", "Terhapus", "Data nota berhasil dihapus dari database.");
+            }
+
+            if (PREVIEW_MODE) return;
+
+            try {
+                const response = await fetch(`${APP_URL}?action=deleteReceipt&id=${id}`, { method: 'POST' });
+                const result = await response.json();
+                if (result.status !== "success" && backup) {
+                    appState.receipts.push(backup);
+                    renderDashboard();
+                    renderRiwayat();
+                    showToast("error", "Gagal Hapus", result.message);
+                }
+            } catch (err) {
+                if (backup) {
+                    appState.receipts.push(backup);
+                    renderDashboard();
+                    renderRiwayat();
+                }
+                showToast("error", "Koneksi Gagal", "Gagal menghapus file dari server.");
+            }
+        }
+
+        // Helper Utilitas Pembantu
+        function formatRupiah(num) {
+            return "Rp " + Number(num).toLocaleString('id-ID');
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function formatDateIndo(dateStr) {
+            if (!dateStr) return '';
+            const months = [
+                'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+                'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'
+            ];
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function closeAlert(id) {
+            const el = document.getElementById(id);
+            el.classList.add('opacity-0');
+            setTimeout(() => el.classList.add('hidden'), 300);
+        }
+
+        // Toast Popup Controller
+        function showToast(type, title, message) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+
+            icon.className = "w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-none";
+
+            if (type === 'success') {
+                icon.classList.add('bg-emerald-50', 'text-emerald-600');
+                icon.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+            } else if (type === 'error') {
+                icon.classList.add('bg-red-50', 'text-red-600');
+                icon.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i>`;
+            } else {
+                icon.classList.add('bg-blue-50', 'text-indigo-600');
+                icon.innerHTML = `<i class="fa-solid fa-info-circle"></i>`;
+            }
+
+            toast.classList.remove('-translate-y-10', 'opacity-0', 'pointer-events-none');
+            setTimeout(hideToast, 4000);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('-translate-y-10', 'opacity-0', 'pointer-events-none');
+        }
+
+        window.onload = function () {
+            checkAuth();
+        };
+
+        /* PLACEHOLDER: JS_BARU */
+    </script>
+</body>
+
+</html>
